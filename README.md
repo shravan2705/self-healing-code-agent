@@ -6,9 +6,12 @@ Give the agent a spec and a test suite. It writes the code, **runs the tests, re
 fixes the cause, and runs them again** until everything is green. It catches its own regressions
 along the way.
 
-```
-read spec + tests ─► write code ─► run tests ─► 3/7 pass ─► read failures ─► fix ─► run tests ─► 6/7 (regression!) ─► fix ─► 7/7 ✔
-```
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/flow-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/flow-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
+  <img src="docs/flow-light.svg" width="100%" alt="The agent reads a spec and tests, writes code, and the workspace checks each write. Tests run in a time-limited process. Failures go back to the agent until all tests pass. Attempts to edit the tests are refused.">
+</picture>
 
 The same loop runs inside coding agents like Claude Code. The tests are the agent's source of
 truth, so it is **not allowed to edit them**: it has to fix the code.
@@ -31,6 +34,13 @@ python3 -m unittest discover -s tests -v
 Each run copies the task into a fresh `workspace/<task>/`, so you can open the code it wrote.
 
 ## Real output
+
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/results-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/results-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
+  <img src="docs/results-light.svg" width="100%" alt="In the duration task, run 1 passes 3 of 7 tests, run 2 passes 6 of 7 with one regression, run 3 passes all 7.">
+</picture>
 
 `python3 heal.py --task duration`:
 
@@ -154,6 +164,14 @@ python3 heal.py --task slugify --live
 - The model is `claude-opus-5-5` with adaptive thinking. A task is usually 4–10 API calls.
 - **Add your own task:** create `tasks/<name>/` with `SPEC.md`, a starter `<name>.py` and
   `tests/test_<name>.py`, then run `python3 heal.py --task <name> --live`.
+
+## Security view
+
+How this project maps to the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/), including what it does **not** cover.
+
+| Risk | Control in this repo | Proof | Not covered |
+|---|---|---|---|
+| **ASI05 Unexpected Code Execution** | Writes are confined to the workspace, tests are read-only, and generated code runs with a time limit and no inherited secrets | `test_guard_rails`, `test_infinite_loop_times_out` | It is not a sandbox: use a container with no network for untrusted tasks |
 
 ## Files
 
